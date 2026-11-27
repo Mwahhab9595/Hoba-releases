@@ -15,8 +15,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
-          B=https://github.com/$REPO/releases/download/v1.7
-          for i in 0 1 2 3; do curl -sSLf -o p$i $B/hoba-1.7-part0$i.zip; done
-          cat p0 p1 p2 p3 > Hoba-Downloader-v1.7.apk
-          echo "72faaa820eed2150fcbcbab6a26f3e58399830aec3c2525394c22e57edb5d102  Hoba-Downloader-v1.7.apk" | sha256sum -c
-          gh release upload v1.7 Hoba-Downloader-v1.7.apk --clobber --repo $REPO
+          B=https://github.com/$REPO/releases/download/v1.8
+          for i in 0 1 2 3; do curl -sSLf -o p$i $B/hoba-1.8-part0$i.zip; done
+          cat p0 p1 p2 p3 > Hoba-Downloader-v1.8.apk
+          echo "8daf2384579f058f718101f2a74ed7b24ba2b7912a805c88ac853c19be41c4aa  Hoba-Downloader-v1.8.apk" | sha256sum -c
+          gh release upload v1.8 Hoba-Downloader-v1.8.apk --clobber --repo $REPO
