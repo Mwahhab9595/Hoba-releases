@@ -16,15 +16,15 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -e
-          B=https://github.com/$REPO/releases/download/v1.14
-          P=(1 2 3 5)
+          B=https://github.com/$REPO/releases/download/v1.15
           for i in 0 1 2 3; do
-            curl -sSLf -o hoba-1.14-part0$i.zip "$B/${P[$i]}-hoba-1.14-part0$i.zip"
-            gh release delete-asset v1.14 "${P[$i]}-hoba-1.14-part0$i.zip" -y --repo $REPO
-            gh release upload v1.14 hoba-1.14-part0$i.zip --clobber --repo $REPO
+            n=$((i+1))
+            curl -sSLf -o hoba-1.15-part0$i.zip "$B/${n}-hoba-1.15-part0$i.zip"
+            gh release delete-asset v1.15 "${n}-hoba-1.15-part0$i.zip" -y --repo $REPO
+            gh release upload v1.15 hoba-1.15-part0$i.zip --clobber --repo $REPO
           done
-          cat hoba-1.14-part00.zip hoba-1.14-part01.zip hoba-1.14-part02.zip hoba-1.14-part03.zip > Hoba-Downloader-v1.14.apk
-          echo '56b3f1d1dc5414d083db494071414ada0894d072de67bc90bfa775f798c8b032  Hoba-Downloader-v1.14.apk' | sha256sum -c
-          gh release upload v1.14 Hoba-Downloader-v1.14.apk --clobber --repo $REPO
-          printf '%s' '{"versionCode": 15, "versionName": "1.14", "sha256": "56b3f1d1dc5414d083db494071414ada0894d072de67bc90bfa775f798c8b032", "notes": "Download speed and time remaining on the Home progress cards and in each download notification", "parts": ["hoba-1.14-part00.zip", "hoba-1.14-part01.zip", "hoba-1.14-part02.zip", "hoba-1.14-part03.zip"]}' > version.json
-          gh release upload v1.14 version.json --clobber --repo $REPO
+          cat hoba-1.15-part00.zip hoba-1.15-part01.zip hoba-1.15-part02.zip hoba-1.15-part03.zip > Hoba-Downloader-v1.15.apk
+          echo '8b0c2fab40b2a99b732843ef9f17a1bd9dd4ccfe4c2b75b2866e7153d945bc2c  Hoba-Downloader-v1.15.apk' | sha256sum -c
+          gh release upload v1.15 Hoba-Downloader-v1.15.apk --clobber --repo $REPO
+          printf '%s' '{"versionCode": 16, "versionName": "1.15", "sha256": "8b0c2fab40b2a99b732843ef9f17a1bd9dd4ccfe4c2b75b2866e7153d945bc2c", "notes": "Storage summary on Home: space used, file count, video and audio counts", "parts": ["hoba-1.15-part00.zip", "hoba-1.15-part01.zip", "hoba-1.15-part02.zip", "hoba-1.15-part03.zip"]}' > version.json
+          gh release upload v1.15 version.json --clobber --repo $REPO
