@@ -18,12 +18,23 @@ jobs:
           set -e
           B=https://github.com/$REPO/releases/download/v1.16
           for i in 0 1 2 3; do
-            curl -sSLf -o hoba-1.16-part0$i.zip "$B/hoba-1.16-part0$i.zip"
+            f=hoba-1.16-part0$i.zip
+            for try in 1 2 3 4 5; do
+              rm -f "$f"
+              curl -sSLf --retry 3 --retry-all-errors -o "$f" "$B/$f" || true
+              sz=$(stat -c %s "$f" 2>/dev/null || echo 0)
+              echo "part $i try $try size $sz"
+              if [ "$sz" = "20670546" ]; then break; fi
+              sleep 3
+            done
+            sz=$(stat -c %s "$f" 2>/dev/null || echo 0)
+            if [ "$sz" != "20670546" ]; then echo "part $i wrong size $sz"; exit 1; fi
           done
           for f in 5-hoba-1.16-part00.zip 6-hoba-1.16-part01.zip 7-hoba-1.16-part02.zip 8-hoba-1.16-part03.zip 9-version.json; do
             gh release delete-asset v1.16 "$f" -y --repo $REPO || true
           done
           cat hoba-1.16-part00.zip hoba-1.16-part01.zip hoba-1.16-part02.zip hoba-1.16-part03.zip > Hoba-Downloader-v1.16.apk
+          sha256sum Hoba-Downloader-v1.16.apk
           echo '451e733f344de97424029e877eac730736a6d2402370eb635c34e861cb8fb0c3  Hoba-Downloader-v1.16.apk' | sha256sum -c
           gh release upload v1.16 Hoba-Downloader-v1.16.apk --clobber --repo $REPO
           printf '%s' '{"versionCode": 17, "versionName": "1.16", "sha256": "451e733f344de97424029e877eac730736a6d2402370eb635c34e861cb8fb0c3", "notes": "اسم التطبيق Hoba Downloader، التحميل يبدأ فوراً عند المشاركة، اختصارات مشاركة مباشرة، إيقاف واستكمال التحميل ويكمّل لوحده لما الشبكة ترجع، قص مقطع قبل التحميل، قوائم تشغيل كاملة", "parts": ["hoba-1.16-part00.zip", "hoba-1.16-part01.zip", "hoba-1.16-part02.zip", "hoba-1.16-part03.zip"]}' > version.json
