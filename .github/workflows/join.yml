@@ -10,22 +10,18 @@ jobs:
   join:
     runs-on: ubuntu-latest
     steps:
-      - name: Fix part names, join APK, upload APK and version.json
+      - name: Join APK, upload APK and version.json
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
           set -e
           B=https://github.com/$REPO/releases/download/v1.16
-          curl -sSLf -o hoba-1.16-part00.zip "$B/5-hoba-1.16-part00.zip"
-          curl -sSLf -o hoba-1.16-part01.zip "$B/6-hoba-1.16-part01.zip"
-          curl -sSLf -o hoba-1.16-part02.zip "$B/7-hoba-1.16-part02.zip"
-          curl -sSLf -o hoba-1.16-part03.zip "$B/8-hoba-1.16-part03.zip"
-          for f in 5-hoba-1.16-part00.zip 6-hoba-1.16-part01.zip 7-hoba-1.16-part02.zip 8-hoba-1.16-part03.zip; do
-            gh release delete-asset v1.16 "$f" -y --repo $REPO
-          done
           for i in 0 1 2 3; do
-            gh release upload v1.16 hoba-1.16-part0$i.zip --clobber --repo $REPO
+            curl -sSLf -o hoba-1.16-part0$i.zip "$B/hoba-1.16-part0$i.zip"
+          done
+          for f in 5-hoba-1.16-part00.zip 6-hoba-1.16-part01.zip 7-hoba-1.16-part02.zip 8-hoba-1.16-part03.zip 9-version.json; do
+            gh release delete-asset v1.16 "$f" -y --repo $REPO || true
           done
           cat hoba-1.16-part00.zip hoba-1.16-part01.zip hoba-1.16-part02.zip hoba-1.16-part03.zip > Hoba-Downloader-v1.16.apk
           echo '451e733f344de97424029e877eac730736a6d2402370eb635c34e861cb8fb0c3  Hoba-Downloader-v1.16.apk' | sha256sum -c
