@@ -35,7 +35,7 @@ jobs:
           done
           cat hoba-1.16-part00.zip hoba-1.16-part01.zip hoba-1.16-part02.zip hoba-1.16-part03.zip > Hoba-Downloader-v1.16.apk
           sha256sum Hoba-Downloader-v1.16.apk
-          echo '451e733f344de97424029e877eac730736a6d2402370eb635c34e861cb8fb0c3  Hoba-Downloader-v1.16.apk' | sha256sum -c
+          echo '451e733f344de97224029e877eac730736a6d2402370eb635c34e861cb8fb0c3  Hoba-Downloader-v1.16.apk' | sha256sum -c
           gh release upload v1.16 Hoba-Downloader-v1.16.apk --clobber --repo $REPO
-          printf '%s' '{"versionCode": 17, "versionName": "1.16", "sha256": "451e733f344de97424029e877eac730736a6d2402370eb635c34e861cb8fb0c3", "notes": "اسم التطبيق Hoba Downloader، التحميل يبدأ فوراً عند المشاركة، اختصارات مشاركة مباشرة، إيقاف واستكمال التحميل ويكمّل لوحده لما الشبكة ترجع، قص مقطع قبل التحميل، قوائم تشغيل كاملة", "parts": ["hoba-1.16-part00.zip", "hoba-1.16-part01.zip", "hoba-1.16-part02.zip", "hoba-1.16-part03.zip"]}' > version.json
+          printf '%s' '{"versionCode": 17, "versionName": "1.16", "sha256": "451e733f344de97224029e877eac730736a6d2402370eb635c34e861cb8fb0c3", "notes": "اسم التطبيق Hoba Downloader، التحميل يبدأ فوراً عند المشاركة، اختصارات مشاركة مباشرة، إيقاف واستكمال التحميل ويكمّل لوحده لما الشبكة ترجع، قص مقطع قبل التحميل، قوائم تشغيل كاملة", "parts": ["hoba-1.16-part00.zip", "hoba-1.16-part01.zip", "hoba-1.16-part02.zip", "hoba-1.16-part03.zip"]}' > version.json
           gh release upload v1.16 version.json --clobber --repo $REPO
