@@ -16,15 +16,19 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -e
-          B=https://github.com/$REPO/releases/download/v1.15
-          for i in 0 1 2 3; do
-            n=$((i+1))
-            curl -sSLf -o hoba-1.15-part0$i.zip "$B/${n}-hoba-1.15-part0$i.zip"
-            gh release delete-asset v1.15 "${n}-hoba-1.15-part0$i.zip" -y --repo $REPO
-            gh release upload v1.15 hoba-1.15-part0$i.zip --clobber --repo $REPO
+          B=https://github.com/$REPO/releases/download/v1.16
+          curl -sSLf -o hoba-1.16-part00.zip "$B/5-hoba-1.16-part00.zip"
+          curl -sSLf -o hoba-1.16-part01.zip "$B/6-hoba-1.16-part01.zip"
+          curl -sSLf -o hoba-1.16-part02.zip "$B/7-hoba-1.16-part02.zip"
+          curl -sSLf -o hoba-1.16-part03.zip "$B/8-hoba-1.16-part03.zip"
+          for f in 5-hoba-1.16-part00.zip 6-hoba-1.16-part01.zip 7-hoba-1.16-part02.zip 8-hoba-1.16-part03.zip; do
+            gh release delete-asset v1.16 "$f" -y --repo $REPO
           done
-          cat hoba-1.15-part00.zip hoba-1.15-part01.zip hoba-1.15-part02.zip hoba-1.15-part03.zip > Hoba-Downloader-v1.15.apk
-          echo '8b0c2fab40b2a99b732843ef9f17a1bd9dd4ccfe4c2b75b2866e7153d945bc2c  Hoba-Downloader-v1.15.apk' | sha256sum -c
-          gh release upload v1.15 Hoba-Downloader-v1.15.apk --clobber --repo $REPO
-          printf '%s' '{"versionCode": 16, "versionName": "1.15", "sha256": "8b0c2fab40b2a99b732843ef9f17a1bd9dd4ccfe4c2b75b2866e7153d945bc2c", "notes": "Storage summary on Home: space used, file count, video and audio counts", "parts": ["hoba-1.15-part00.zip", "hoba-1.15-part01.zip", "hoba-1.15-part02.zip", "hoba-1.15-part03.zip"]}' > version.json
-          gh release upload v1.15 version.json --clobber --repo $REPO
+          for i in 0 1 2 3; do
+            gh release upload v1.16 hoba-1.16-part0$i.zip --clobber --repo $REPO
+          done
+          cat hoba-1.16-part00.zip hoba-1.16-part01.zip hoba-1.16-part02.zip hoba-1.16-part03.zip > Hoba-Downloader-v1.16.apk
+          echo '451e733f344de97424029e877eac730736a6d2402370eb635c34e861cb8fb0c3  Hoba-Downloader-v1.16.apk' | sha256sum -c
+          gh release upload v1.16 Hoba-Downloader-v1.16.apk --clobber --repo $REPO
+          printf '%s' '{"versionCode": 17, "versionName": "1.16", "sha256": "451e733f344de97424029e877eac730736a6d2402370eb635c34e861cb8fb0c3", "notes": "اسم التطبيق Hoba Downloader، التحميل يبدأ فوراً عند المشاركة، اختصارات مشاركة مباشرة، إيقاف واستكمال التحميل ويكمّل لوحده لما الشبكة ترجع، قص مقطع قبل التحميل، قوائم تشغيل كاملة", "parts": ["hoba-1.16-part00.zip", "hoba-1.16-part01.zip", "hoba-1.16-part02.zip", "hoba-1.16-part03.zip"]}' > version.json
+          gh release upload v1.16 version.json --clobber --repo $REPO
