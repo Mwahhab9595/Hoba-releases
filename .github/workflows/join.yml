@@ -1,11 +1,14 @@
 name: join-apk
+
 on:
   push:
     paths:
       - '.github/workflows/join.yml'
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   join:
     runs-on: ubuntu-latest
@@ -15,27 +18,60 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
-          set -e
-          B=https://github.com/$REPO/releases/download/v1.16
-          for i in 0 1 2 3; do
-            f=hoba-1.16-part0$i.zip
+          set -euo pipefail
+          TAG=v1.17
+          B=https://github.com/$REPO/releases/download/$TAG
+          declare -A MD5=(
+            [00]=4e951929b10880ccae949d32701a3679
+            [01]=6ef720c09857096ddb473fcbb1693012
+            [02]=57cfdfa8dc797dedbc16bf7e9d89330b
+            [03]=19ad0a5a0208bc891c24d72515cfae25
+            [04]=4873e973db95ac6936755a36fe871287
+            [05]=8b600e61f49a94ed55139fb6e4ea2cf7
+            [06]=b1b9783788bf87876ccdb0cc09b6da55
+            [07]=8b1cb2dc7863728195804f87d40c8185
+            [08]=9bf01f600350fab13c6f9c5b05829389
+            [09]=b3e9853e330753ceea15793eaf25ffe7
+          )
+          gh release view "$TAG" --json assets -q '.assets[].name' --repo "$REPO" > all.txt
+          cat all.txt
+          grep -E '\.zip$' all.txt > zips.txt || true
+          while read -r n; do
+            [ -n "$n" ] || continue
+            idx=$(printf '%s' "$n" | grep -oE 'part[0-9]{2}' | grep -oE '[0-9]{2}' | head -1 || true)
+            [ -n "$idx" ] || { echo "skip $n (no part index)"; continue; }
+            [ -f "hoba-1.17-part$idx.zip" ] && { echo "part$idx already have a good copy"; continue; }
+            ok=0
             for try in 1 2 3 4 5; do
-              rm -f "$f"
-              curl -sSLf --retry 3 --retry-all-errors -o "$f" "$B/$f" || true
-              sz=$(stat -c %s "$f" 2>/dev/null || echo 0)
-              echo "part $i try $try size $sz"
-              if [ "$sz" = "20670546" ]; then break; fi
+              rm -f cand.zip
+              if curl -sSLf --retry 3 --retry-all-errors -o cand.zip "$B/$n"; then
+                m=$(md5sum cand.zip | cut -d' ' -f1)
+                echo "$n try $try md5=$m want=${MD5[$idx]:-none}"
+                if [ "$m" = "${MD5[$idx]:-none}" ]; then ok=1; break; fi
+              else
+                echo "$n try $try download failed"
+              fi
               sleep 3
             done
-            sz=$(stat -c %s "$f" 2>/dev/null || echo 0)
-            if [ "$sz" != "20670546" ]; then echo "part $i wrong size $sz"; exit 1; fi
+            if [ "$ok" = "1" ]; then
+              cp cand.zip "hoba-1.17-part$idx.zip"
+              echo "kept $n as hoba-1.17-part$idx.zip"
+            else
+              echo "no good copy of part$idx from $n"
+            fi
+          done < zips.txt
+          for i in 00 01 02 03 04 05 06 07 08 09; do
+            [ -f "hoba-1.17-part$i.zip" ] || { echo "MISSING part $i"; exit 1; }
+            echo "part $i $(stat -c %s hoba-1.17-part$i.zip) bytes"
           done
-          for f in 5-hoba-1.16-part00.zip 6-hoba-1.16-part01.zip 7-hoba-1.16-part02.zip 8-hoba-1.16-part03.zip 9-version.json; do
-            gh release delete-asset v1.16 "$f" -y --repo $REPO || true
-          done
-          cat hoba-1.16-part00.zip hoba-1.16-part01.zip hoba-1.16-part02.zip hoba-1.16-part03.zip > Hoba-Downloader-v1.16.apk
-          sha256sum Hoba-Downloader-v1.16.apk
-          echo '451e733f344de97224029e877eac730736a6d2402370eb635c34e861cb8fb0c3  Hoba-Downloader-v1.16.apk' | sha256sum -c
-          gh release upload v1.16 Hoba-Downloader-v1.16.apk --clobber --repo $REPO
-          printf '%s' '{"versionCode": 17, "versionName": "1.16", "sha256": "451e733f344de97224029e877eac730736a6d2402370eb635c34e861cb8fb0c3", "notes": "اسم التطبيق Hoba Downloader، التحميل يبدأ فوراً عند المشاركة، اختصارات مشاركة مباشرة، إيقاف واستكمال التحميل ويكمّل لوحده لما الشبكة ترجع، قص مقطع قبل التحميل، قوائم تشغيل كاملة", "parts": ["hoba-1.16-part00.zip", "hoba-1.16-part01.zip", "hoba-1.16-part02.zip", "hoba-1.16-part03.zip"]}' > version.json
-          gh release upload v1.16 version.json --clobber --repo $REPO
+          cat hoba-1.17-part00.zip hoba-1.17-part01.zip hoba-1.17-part02.zip hoba-1.17-part03.zip hoba-1.17-part04.zip hoba-1.17-part05.zip hoba-1.17-part06.zip hoba-1.17-part07.zip hoba-1.17-part08.zip hoba-1.17-part09.zip > Hoba-Downloader-v1.17.apk
+          sha256sum Hoba-Downloader-v1.17.apk
+          echo 'bacf436241e849298ef2273061470cf23acf97c1c1d7cdadbaca1cb3085c315d  Hoba-Downloader-v1.17.apk' | sha256sum -c
+          while read -r n; do
+            [ -n "$n" ] || continue
+            gh release delete-asset "$TAG" "$n" -y --repo "$REPO" || true
+          done < all.txt
+          gh release upload "$TAG" Hoba-Downloader-v1.17.apk hoba-1.17-part00.zip hoba-1.17-part01.zip hoba-1.17-part02.zip hoba-1.17-part03.zip hoba-1.17-part04.zip hoba-1.17-part05.zip hoba-1.17-part06.zip hoba-1.17-part07.zip hoba-1.17-part08.zip hoba-1.17-part09.zip --clobber --repo "$REPO"
+          printf '%s' '{"versionCode":18,"versionName":"1.17","sha256":"bacf436241e849298ef2273061470cf23acf97c1c1d7cdadbaca1cb3085c315d","notes":"اسم التطبيق بقى HOBA، وصف شير سريع: تختار من الإعدادات ٤ برامج بالكتير وأيقوناتهم الحقيقية تظهر في صف واحد في كارت التحميل وتضغط تنقل الملف على طول. باقي البرنامج زي ما هو","parts":["hoba-1.17-part00.zip","hoba-1.17-part01.zip","hoba-1.17-part02.zip","hoba-1.17-part03.zip","hoba-1.17-part04.zip","hoba-1.17-part05.zip","hoba-1.17-part06.zip","hoba-1.17-part07.zip","hoba-1.17-part08.zip","hoba-1.17-part09.zip"]}' > version.json
+          gh release upload "$TAG" version.json --clobber --repo "$REPO"
+          gh release view "$TAG" --json assets -q '.assets[] | "\(.name) \(.size)"' --repo "$REPO"
