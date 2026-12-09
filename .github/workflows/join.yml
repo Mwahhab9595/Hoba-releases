@@ -60,6 +60,20 @@ jobs:
               echo "no good copy of part$idx from $n"
             fi
           done < zips.txt
+          if [ ! -f hoba-1.17-part00.zip ]; then
+            echo "trying to derive part00 from a larger uploaded chunk"
+            while read -r n; do
+              [ -n "$n" ] || continue
+              rm -f big.zip
+              curl -sSLf -o big.zip "$B/$n" || continue
+              sz=$(stat -c %s big.zip)
+              [ "$sz" -gt 8270266 ] || continue
+              head -c 8270266 big.zip > p0.zip
+              m=$(md5sum p0.zip | cut -d' ' -f1)
+              echo "derive from $n ($sz bytes) -> md5=$m"
+              if [ "$m" = "4e951929b10880ccae949d32701a3679" ]; then cp p0.zip hoba-1.17-part00.zip; echo "derived part00"; break; fi
+            done < zips.txt
+          fi
           for i in 00 01 02 03 04 05 06 07 08 09; do
             [ -f "hoba-1.17-part$i.zip" ] || { echo "MISSING part $i"; exit 1; }
             echo "part $i $(stat -c %s hoba-1.17-part$i.zip) bytes"
