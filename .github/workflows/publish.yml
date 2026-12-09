@@ -1,5 +1,5 @@
 name: publish-release
-# run 2
+# run 3 - v1.19
 
 on:
   push:
@@ -14,42 +14,44 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Assemble v1.18 APK and publish release assets
+      - name: Assemble v1.19 APK and publish release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          TAG=v1.18
-          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.18-part00.zip "https://github.com/user-attachments/files/36124602/2-hoba-1.18-part00.zip"
-          echo "ed661310400e42475a5b8dcc100d7bb3  hoba-1.18-part00.zip" | md5sum -c
-          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.18-part01.zip "https://github.com/user-attachments/files/36124645/3-hoba-1.18-part01.zip"
-          echo "2307230bbddf833ad08479e599afb302  hoba-1.18-part01.zip" | md5sum -c
-          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.18-part02.zip "https://github.com/user-attachments/files/36124653/4-hoba-1.18-part02.zip"
-          echo "e08e0105168320dce61bcb2fc4fcec13  hoba-1.18-part02.zip" | md5sum -c
-          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.18-part03.zip "https://github.com/user-attachments/files/36124659/5-hoba-1.18-part03.zip"
-          echo "ac3209a473bfc4060e2252674295632b  hoba-1.18-part03.zip" | md5sum -c
-          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.18-part04.zip "https://github.com/user-attachments/files/36124664/6-hoba-1.18-part04.zip"
-          echo "038457dc2ce827fc5ddabe3cfaa2b2ca  hoba-1.18-part04.zip" | md5sum -c
-          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.18-part05.zip "https://github.com/user-attachments/files/36124681/7-hoba-1.18-part05.zip"
-          echo "090ced7f191114fb2af2bef9c4a5f226  hoba-1.18-part05.zip" | md5sum -c
-          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.18-part06.zip "https://github.com/user-attachments/files/36124686/8-hoba-1.18-part06.zip"
-          echo "6ebea79a5793c43cd743cd6e12556741  hoba-1.18-part06.zip" | md5sum -c
-          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.18-part07.zip "https://github.com/user-attachments/files/36124696/9-hoba-1.18-part07.zip"
-          echo "1b37f31c5c5fd7bf0d35674d95fb232a  hoba-1.18-part07.zip" | md5sum -c
-          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.18-part08.zip "https://github.com/user-attachments/files/36124727/12-hoba-1.18-part08.zip"
-          echo "1d4120445d62580b728eb8f017bff105  hoba-1.18-part08.zip" | md5sum -c
-          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.18-part09.zip "https://github.com/user-attachments/files/36124738/13-hoba-1.18-part09.zip"
-          echo "067ea9a0c7f90d56914a78b1467d8299  hoba-1.18-part09.zip" | md5sum -c
-          curl -sSLf --retry 3 -o version.json "https://github.com/user-attachments/files/36124113/11-version.json"
-          cat hoba-1.18-part00.zip hoba-1.18-part01.zip hoba-1.18-part02.zip hoba-1.18-part03.zip hoba-1.18-part04.zip hoba-1.18-part05.zip hoba-1.18-part06.zip hoba-1.18-part07.zip hoba-1.18-part08.zip hoba-1.18-part09.zip > Hoba-Downloader-v1.18.apk
-          sha256sum Hoba-Downloader-v1.18.apk
-          echo '1a954ff7c49d897aa88dbac0c4d9d32691edc60952ea4db76b54261d6b162e42  Hoba-Downloader-v1.18.apk' | sha256sum -c
+          TAG=v1.19
+          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.19-part00.zip "https://github.com/user-attachments/files/36126885/1-hoba-1.19-part00.zip"
+          echo "47d40f67d74a4b797a325e469e872776  hoba-1.19-part00.zip" | md5sum -c
+          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.19-part01.zip "https://github.com/user-attachments/files/36126906/3-hoba-1.19-part01.zip"
+          echo "6ef720c09857096ddb473fcbb1693012  hoba-1.19-part01.zip" | md5sum -c
+          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.19-part02.zip "https://github.com/user-attachments/files/36126939/4-hoba-1.19-part02.zip"
+          echo "52c08126cb5a6eddc2795475c108f6b1  hoba-1.19-part02.zip" | md5sum -c
+          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.19-part03.zip "https://github.com/user-attachments/files/36126969/5-hoba-1.19-part03.zip"
+          echo "747e2085a612ad6a9a58c25b5a03eaab  hoba-1.19-part03.zip" | md5sum -c
+          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.19-part04.zip "https://github.com/user-attachments/files/36126992/6-hoba-1.19-part04.zip"
+          echo "1312340b89c68560ed0a48e02fde8acd  hoba-1.19-part04.zip" | md5sum -c
+          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.19-part05.zip "https://github.com/user-attachments/files/36127020/7-hoba-1.19-part05.zip"
+          echo "cc4fe25170a9d3b772b1804420b52e49  hoba-1.19-part05.zip" | md5sum -c
+          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.19-part06.zip "https://github.com/user-attachments/files/36127037/8-hoba-1.19-part06.zip"
+          echo "8cabd8366b9898feb7ca3d32e777affe  hoba-1.19-part06.zip" | md5sum -c
+          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.19-part07.zip "https://github.com/user-attachments/files/36127054/9-hoba-1.19-part07.zip"
+          echo "63d6a2921e72b0c0f79408aa5c575269  hoba-1.19-part07.zip" | md5sum -c
+          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.19-part08.zip "https://github.com/user-attachments/files/36127082/10-hoba-1.19-part08.zip"
+          echo "da59e718ea6489f86f0780efe95fee84  hoba-1.19-part08.zip" | md5sum -c
+          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.19-part09.zip "https://github.com/user-attachments/files/36127105/11-hoba-1.19-part09.zip"
+          echo "1d3e5d5c404196790c24a732c881b8f9  hoba-1.19-part09.zip" | md5sum -c
+          curl -sSLf --retry 3 --retry-all-errors -o hoba-1.19-part10.zip "https://github.com/user-attachments/files/36127117/12-hoba-1.19-part10.zip"
+          echo "69c86c2c0653668311316ecb516d3abe  hoba-1.19-part10.zip" | md5sum -c
+          curl -sSLf --retry 3 -o version.json "https://github.com/user-attachments/files/36127120/13-version.json"
+          cat hoba-1.19-part00.zip hoba-1.19-part01.zip hoba-1.19-part02.zip hoba-1.19-part03.zip hoba-1.19-part04.zip hoba-1.19-part05.zip hoba-1.19-part06.zip hoba-1.19-part07.zip hoba-1.19-part08.zip hoba-1.19-part09.zip hoba-1.19-part10.zip > Hoba-Downloader-v1.19.apk
+          sha256sum Hoba-Downloader-v1.19.apk
+          echo '586d12e09c441e229e9ed9583cb8b9ed196b18e7265aa12d8c4efc1b0901bbf9  Hoba-Downloader-v1.19.apk' | sha256sum -c
           gh release view "$TAG" --json assets -q '.assets[].name' --repo "$REPO" > all.txt || true
           while read -r n; do
             [ -n "$n" ] || continue
             gh release delete-asset "$TAG" "$n" -y --repo "$REPO" || true
           done < all.txt
-          gh release upload "$TAG" Hoba-Downloader-v1.18.apk hoba-1.18-part00.zip hoba-1.18-part01.zip hoba-1.18-part02.zip hoba-1.18-part03.zip hoba-1.18-part04.zip hoba-1.18-part05.zip hoba-1.18-part06.zip hoba-1.18-part07.zip hoba-1.18-part08.zip hoba-1.18-part09.zip version.json --clobber --repo "$REPO"
+          gh release upload "$TAG" Hoba-Downloader-v1.19.apk hoba-1.19-part00.zip hoba-1.19-part01.zip hoba-1.19-part02.zip hoba-1.19-part03.zip hoba-1.19-part04.zip hoba-1.19-part05.zip hoba-1.19-part06.zip hoba-1.19-part07.zip hoba-1.19-part08.zip hoba-1.19-part09.zip hoba-1.19-part10.zip version.json --clobber --repo "$REPO"
           gh release edit "$TAG" --draft=false --repo "$REPO"
           gh release view "$TAG" --json isDraft,assets -q '"\(.isDraft) \(.assets | map(.name) | join(","))"' --repo "$REPO"
