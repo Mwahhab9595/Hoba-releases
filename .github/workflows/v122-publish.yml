@@ -1,0 +1,35 @@
+name: publish-v1.22
+
+on:
+  push:
+    paths:
+      - '.github/workflows/v122-publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Join v1.22 parts from Drive, verify sha256, publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG=v1.22
+          D="https://drive.usercontent.google.com/download?id"
+          curl -sSLf --retry 3 -o hoba-1.22-part00.zip "$D=15ZhLgDpalpWg4GElpO7HSPatN8izHISx&export=download&confirm=t"
+          curl -sSLf --retry 3 -o hoba-1.22-part01.zip "$D=1WZTGWscIjGOsznQZ04ZlzC7kKaHEKE1B&export=download&confirm=t"
+          curl -sSLf --retry 3 -o hoba-1.22-part02.zip "$D=18SnRYYfZExyFE5yz2d10dY2mQ-XU2FEA&export=download&confirm=t"
+          curl -sSLf --retry 3 -o hoba-1.22-part03.zip "$D=1m8VTBvDmporVE0uvCpumQl2ATIFAn50Z&export=download&confirm=t"
+          curl -sSLf --retry 3 -o hoba-1.22-part04.zip "$D=17U_kFhkCzObLgWo3AY6iUNtEZoQTthUW&export=download&confirm=t"
+          ls -l hoba-1.22-part0*.zip
+          cat hoba-1.22-part00.zip hoba-1.22-part01.zip hoba-1.22-part02.zip hoba-1.22-part03.zip hoba-1.22-part04.zip > Hoba-Downloader-v1.22.apk
+          echo 'ad41f14f1b3b3c7eed47af5d765b27f227e386dec66a9e917aafeedbc4e5f130  Hoba-Downloader-v1.22.apk' | sha256sum -c
+          echo 'eyJ2ZXJzaW9uQ29kZSI6MjMsInZlcnNpb25OYW1lIjoiMS4yMiIsInNoYTI1NiI6ImFkNDFmMTRmMWIzYjNjN2VlZDQ3YWY1ZDc2NWIyN2YyMjdlMzg2ZGVjNjZhOWU5MTdhYWZlZWRiYzRlNWYxMzAiLCJub3RlcyI6InYxLjIyOiDYpdi12YTYp9itINmF2LTZg9mE2Kkg2KXYutmE2KfZgiDYp9mE2KrYt9io2YrZgiDYudmG2K8g2KfZhNmB2KrYrSDYp9mE2YTZiiDYuNmH2LHYqiDZgdmKIHYxLjIxLiDYp9mE2KzZiNiv2Kkg2KjZgtiqINij2YLYsdioINiv2YLYqSDZhdiq2KfYrdipINmB2YjZgiDYp9mE2YXYt9mE2YjYqCDZiNin2YTYr9mC2Kkg2KfZhNit2YLZitmC2YrYqSDYqNiq2LjZh9ixINi52YTZiSDYp9mE2YPYp9ix2KouINin2KrYtNin2YQg2LHZgtmFINin2YTZgdmK2K/ZitmIINmF2YYg2KfZhNi52LHYtiDZgdmKINin2YTZhdmD2KrYqNipINmI2KXYtNi52KfYsSDYp9mE2KrYtNi62YrZhC4iLCJwYXJ0cyI6WyJob2JhLTEuMjItcGFydDAwLnppcCIsImhvYmEtMS4yMi1wYXJ0MDEuemlwIiwiaG9iYS0xLjIyLXBhcnQwMi56aXAiLCJob2JhLTEuMjItcGFydDAzLnppcCIsImhvYmEtMS4yMi1wYXJ0MDQuemlwIl19' | base64 -d > version.json
+          cat version.json
+          gh release create "$TAG" Hoba-Downloader-v1.22.apk hoba-1.22-part00.zip hoba-1.22-part01.zip hoba-1.22-part02.zip hoba-1.22-part03.zip hoba-1.22-part04.zip version.json --title "HOBA v1.22" --notes "v1.22 - fixes the crash on launch introduced in v1.21; quality now falls back to the nearest available resolution above the requested one and the card shows the real resolution; the video id is removed from the library display and the playback notification." --latest --repo "$REPO"
+          gh release view "$TAG" --json isDraft,isPrerelease,assets -q '"draft=\(.isDraft) prerelease=\(.isPrerelease) assets=\(.assets|map(.name)|join(","))"' --repo "$REPO"
