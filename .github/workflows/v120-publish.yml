@@ -1,0 +1,34 @@
+name: publish-v1.20
+
+on:
+  push:
+    paths:
+      - '.github/workflows/v120-publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Join v1.20 parts from Drive, verify sha256, publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG=v1.20
+          D="https://drive.usercontent.google.com/download?id"
+          curl -sSLf --retry 3 -o hoba-1.20-part00.zip "$D=1NxcLf6It9wQX75_sXeQL684CtW1fIKCS&export=download&confirm=t"
+          curl -sSLf --retry 3 -o hoba-1.20-part01.zip "$D=1aMOYC7iwbkv1cnR35uv2y9MgSw4ygEAQ&export=download&confirm=t"
+          curl -sSLf --retry 3 -o hoba-1.20-part02.zip "$D=1tH3yTu5Hf94lU8OKwtBiq6cKNuSS_5aF&export=download&confirm=t"
+          curl -sSLf --retry 3 -o hoba-1.20-part03.zip "$D=1Eu99Dq8V7gQfO4GcBlFP_7K1PfCIjsP8&export=download&confirm=t"
+          ls -l hoba-1.20-part0*.zip
+          cat hoba-1.20-part00.zip hoba-1.20-part01.zip hoba-1.20-part02.zip hoba-1.20-part03.zip > Hoba-Downloader-v1.20.apk
+          echo 'fe0799f82400656ee2c059073042fccd896611e22e219a6615868153c76cc0b6  Hoba-Downloader-v1.20.apk' | sha256sum -c
+          echo 'eyJ2ZXJzaW9uQ29kZSI6MjEsInZlcnNpb25OYW1lIjoiMS4yMCIsInNoYTI1NiI6ImZlMDc5OWY4MjQwMDY1NmVlMmMwNTkwNzMwNDJmY2NkODk2NjExZTIyZTIxOWE2NjE1ODY4MTUzYzc2Y2MwYjYiLCJub3RlcyI6Itin2LXZhNin2K3ZitmGOiDYp9iu2KrZitin2LEg2KjYsdin2YXYrCDYp9mE2LTZitixINin2YTYs9ix2YrYuSDYqNmC2Ykg2KjZitiq2K3Zgdi4INmI2YrZgdi22YQg2KjYudivINmF2Kcg2KfZhNiq2LfYqNmK2YIg2YrYqtmC2YHZhNiMINmI2KfYtNi52KfYsSDYp9mE2KrYrdmF2YrZhCDYqNmC2Ykg2YrYudix2LYg2KfYs9mFINin2YTZgdmK2K/ZitmIINio2LMg2YXYuSDYtdmI2LHYqSDZhdmGINin2YTZgdmK2K/ZitmILiIsInBhcnRzIjpbImhvYmEtMS4yMC1wYXJ0MDAuemlwIiwiaG9iYS0xLjIwLXBhcnQwMS56aXAiLCJob2JhLTEuMjAtcGFydDAyLnppcCIsImhvYmEtMS4yMC1wYXJ0MDMuemlwIl19' | base64 -d > version.json
+          cat version.json
+          gh release create "$TAG" Hoba-Downloader-v1.20.apk hoba-1.20-part00.zip hoba-1.20-part01.zip hoba-1.20-part02.zip hoba-1.20-part03.zip version.json --title "HOBA v1.20" --notes "v1.20 - quick share apps selection is saved now, and the download notification shows the video name with a thumbnail." --latest --repo "$REPO"
+          gh release view "$TAG" --json isDraft,isPrerelease,assets -q '"draft=\(.isDraft) prerelease=\(.isPrerelease) assets=\(.assets|map(.name)|join(","))"' --repo "$REPO"
