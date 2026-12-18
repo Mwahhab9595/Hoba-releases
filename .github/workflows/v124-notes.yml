@@ -1,0 +1,36 @@
+name: notes-v1.24
+
+on:
+  push:
+    paths:
+      - '.github/workflows/v124-notes.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rewrite user-facing notes for v1.24 (text only)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cat > version.json <<'JSON'
+          {"versionCode":26,"versionName":"1.24","sha256":"7a762454af5e79adaac238185c6c5d14c3ca315f8f4003320a57af39d7cfcb71","notes":"ما الجديد في 1.24:\n• حجم الفيديوهات قلّ للنص تقريبًا. الصوت بقى بسقف 50 kbps بدل أعلى جودة متاحة.\n• لو الموقع فيه ملف مدمج جاهز، البرنامج بينزّله على طول بدل تنزيل الصوت والصورة منفصلين.\n• مفيش رجوع تلقائي لأكبر ملف لما الجودة المختارة مش موجودة.","parts":["hoba-1.24-part00.zip","hoba-1.24-part01.zip","hoba-1.24-part02.zip","hoba-1.24-part03.zip","hoba-1.24-part04.zip"]}
+          JSON
+          python3 -c "import json; d=json.load(open('version.json')); print(d['versionCode'], d['versionName'], d['sha256'][:16]); print(d['notes'])"
+          cat > body.md <<'NOTES'
+          **ما الجديد في 1.24:**
+
+          - حجم الفيديوهات قلّ للنص تقريبًا. الصوت بقى بسقف 50 kbps بدل أعلى جودة متاحة.
+          - لو الموقع فيه ملف مدمج جاهز، البرنامج بينزّله على طول بدل تنزيل الصوت والصورة منفصلين.
+          - مفيش رجوع تلقائي لأكبر ملف لما الجودة المختارة مش موجودة.
+          NOTES
+          gh release edit v1.24 --repo "$REPO" --notes-file body.md
+          gh release upload v1.24 version.json --clobber --repo "$REPO"
+          gh release view v1.24 --repo "$REPO" --json tagName,isPrerelease,assets -q '"\(.tagName) prerelease=\(.isPrerelease) assets=\(.assets | map(.name) | join(","))"'
+          gh release view v1.24 --repo "$REPO" --json body -q .body
