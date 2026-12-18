@@ -1,0 +1,59 @@
+name: release-v1.24
+
+on:
+  push:
+    paths:
+      - '.github/workflows/v124-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish v1.24 as latest, update version.json, drop the test builds
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          base="https://drive.usercontent.google.com/download?export=download&confirm=t&id="
+          curl -sSLf --retry 3 -o hoba-1.24-part00.zip "${base}1HJABfZs-LAgUFkJlLi9URdbjAmAlFXoE"
+          curl -sSLf --retry 3 -o hoba-1.24-part01.zip "${base}19cv7DQ04JxgtkOyTT4YFjnESpYtb4-0D"
+          curl -sSLf --retry 3 -o hoba-1.24-part02.zip "${base}1adRjcwnit20KArmBXOdm9Rr2tAUuod2l"
+          curl -sSLf --retry 3 -o hoba-1.24-part03.zip "${base}1hcvBURWFA069QwuwCX-YFDzmNL-8MRhD"
+          curl -sSLf --retry 3 -o hoba-1.24-part04.zip "${base}1NReiZKdnZfPZ8rotxDNTuo-Rdac0dw0K"
+          ls -l hoba-1.24-part0*
+          cat hoba-1.24-part00.zip hoba-1.24-part01.zip hoba-1.24-part02.zip hoba-1.24-part03.zip hoba-1.24-part04.zip > Hoba-Downloader-v1.24.apk
+          echo "7a762454af5e79adaac238185c6c5d14c3ca315f8f4003320a57af39d7cfcb71  Hoba-Downloader-v1.24.apk" | sha256sum -c
+          cat > version.json <<'JSON'
+          {"versionCode":26,"versionName":"1.24","sha256":"7a762454af5e79adaac238185c6c5d14c3ca315f8f4003320a57af39d7cfcb71","notes":"v1.24: حجم الملفات قل. الصوت بقى محدود بـ50 كيلوبت بدل أعلى صوت متاح، ولو الموقع عنده ملف واحد جاهز بنفس الجودة بينزّله على طول بدل مسارين، ومبقاش ينزّل أكبر ملف لما الجودة المطلوبة مش موجودة. في تجربتك: 19 ميجا بقت 10.4 ميجا على 360p، والصوت زي ما هو. جودة 720p زي ما كانت.","parts":["hoba-1.24-part00.zip","hoba-1.24-part01.zip","hoba-1.24-part02.zip","hoba-1.24-part03.zip","hoba-1.24-part04.zip"]}
+          JSON
+          python3 -c "import json;json.load(open('version.json'))" && echo "version.json valid"
+          cat > notes.md <<'NOTES'
+          **v1.24 — حجم الملفات بقى أقل.**
+
+          اللي اتغير في التطبيق: سطر اختيار الجودة بس.
+
+          - الصوت بقى محدود بـ 50 كيلوبت (كان بينزل بأعلى صوت متاح، 160).
+          - لو الموقع عنده ملف واحد جاهز (صوت+صورة) عند الجودة المطلوبة أو أقل، بينزّله على طول بدل ما ينزّل مسارين ويلزقهم.
+          - لو الجودة المطلوبة مش موجودة، بينزل أصغر حاجة متاحة بدل ما ينزّل أكبر ملف عنده.
+
+          **النتيجة في تجربتك:** نفس الفيديو نزل 10.4 ميجا بدل 19 ميجا على 360p، والصوت زي ما هو.
+
+          جودة 720p زي ما كانت بالظبط: يوتيوب بيدّي ملف واحد مدموج 360p عند الطلب ده، وده سلوك قديم مش جديد.
+
+          بصمة الملف: 7a762454af5e79adaac238185c6c5d14c3ca315f8f4003320a57af39d7cfcb71
+          NOTES
+          gh release delete v1.24 --repo "$REPO" --yes --cleanup-tag || true
+          gh release create v1.24 Hoba-Downloader-v1.24.apk hoba-1.24-part00.zip hoba-1.24-part01.zip hoba-1.24-part02.zip hoba-1.24-part03.zip hoba-1.24-part04.zip version.json \
+            --repo "$REPO" \
+            --latest \
+            --title "HOBA v1.24" \
+            --notes-file notes.md
+          gh release delete v1.24-test --repo "$REPO" --yes --cleanup-tag || true
+          gh release delete v1.23-control --repo "$REPO" --yes --cleanup-tag || true
+          gh release view v1.24 --repo "$REPO" --json tagName,isPrerelease,isDraft,assets -q '"\(.tagName) prerelease=\(.isPrerelease) draft=\(.isDraft) assets=\(.assets | map(.name) | join(","))"'
+          gh release list --repo "$REPO" --limit 5
