@@ -1,0 +1,50 @@
+name: control-build-publish
+
+on:
+  push:
+    paths:
+      - '.github/workflows/v123-control-publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Join control APK, verify sha256, publish pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.23-control --repo "$REPO" >/dev/null 2>&1; then
+            echo "v1.23-control already exists - nothing to do"
+            exit 0
+          fi
+          base="https://drive.usercontent.google.com/download?export=download&confirm=t&id="
+          curl -sSLf --retry 3 -o p00 "${base}1T-ugru92VqWSNZovSmJtqBC_A5SI3L-J"
+          curl -sSLf --retry 3 -o p01 "${base}1nTataYU-Sratp4hTuGcOLj-CXvl6-q4q"
+          curl -sSLf --retry 3 -o p02 "${base}1Vzjtd-7Mj8FqmdkUiFRGqnrzQKJ735s4"
+          curl -sSLf --retry 3 -o p03 "${base}1SO5RqZfeV0CuEftmmFqFff3E-zdRwdXQ"
+          curl -sSLf --retry 3 -o p04 "${base}1G82Kfd8F5jw6hc1k2hC377Qc7_n7ycxf"
+          ls -l p0*
+          cat p00 p01 p02 p03 p04 > Hoba-Downloader-v1.23-control.apk
+          echo "803554fda74a99449ab8f4576e69359878bda1518fe01e48300bc2390f3caaca  Hoba-Downloader-v1.23-control.apk" | sha256sum -c
+          cat > notes.md <<'NOTES'
+          بناء تحكم (control rebuild) — مش تحديث، ومش المفروض توصلك كتحديث.
+
+          - الكود نفسه بالظبط: الـdex الثلاثة متطابقة بايت ببايت مع v1.23.
+          - موقّع بنفس المفتاح الأصلي (بصمة الشهادة SHA-256 تبدأ بـ 5A:EA:EE:1B وتنتهي بـ 75:0A:0C).
+          - بصمة الملف: 803554fda74a99449ab8f4576e69359878bda1518fe01e48300bc2390f3caaca
+
+          ركّبه فوق النسخة الحالية وقوللي الموبايل قال إيه. التحديث من جوه البرنامج مش هيشوف النسخة دي لأنه pre-release.
+          NOTES
+          gh release create v1.23-control Hoba-Downloader-v1.23-control.apk \
+            --repo "$REPO" \
+            --prerelease \
+            --latest=false \
+            --title "v1.23 control rebuild (not an update)" \
+            --notes-file notes.md
+          gh release view v1.23-control --repo "$REPO" --json tagName,isPrerelease,isDraft,assets -q '"\(.tagName) prerelease=\(.isPrerelease) draft=\(.isDraft) assets=\(.assets | map(.name) | join(","))"'
