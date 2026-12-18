@@ -1,0 +1,54 @@
+name: control-build-publish
+
+on:
+  push:
+    paths:
+      - '.github/workflows/v124-test-publish2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Replace v1.24 test pre-release with the corrected build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          base="https://drive.usercontent.google.com/download?export=download&confirm=t&id="
+          curl -sSLf --retry 3 -o p00 "${base}1OLxLggtYYx1FNORn2h3Grp54OBkztl_7"
+          curl -sSLf --retry 3 -o p01 "${base}1xTywjuKCR2dTU1KpbUuBmL6Jth9s9P87"
+          curl -sSLf --retry 3 -o p02 "${base}17z8d0QMEQyGrB7r0q0-rSExutc8UdTv2"
+          curl -sSLf --retry 3 -o p03 "${base}1EgBKup0Q_-mG4qxFulQA66fOKhaPZxgX"
+          curl -sSLf --retry 3 -o p04 "${base}1veeGvnsTBepRH0yKpZeaxx1EZxaicXmi"
+          cat p00 p01 p02 p03 p04 > Hoba-Downloader-v1.24-test.apk
+          echo "ea3eca7be3fb9f8f1d7be1757274b4178d3fb98cef86317384c8dd5d4c8898d8  Hoba-Downloader-v1.24-test.apk" | sha256sum -c
+          gh release delete v1.24-test --repo "$REPO" --yes --cleanup-tag || true
+          cat > notes.md <<'NOTES'
+          **v1.24 (test) — إصلاح حجم الملف.** مش تحديث رسمي: مش هيظهر في التحديث من جوه البرنامج.
+
+          اللي اتغير: سطر اختيار الجودة بس. باقي التطبيق زي ما هو بالحرف.
+
+          - لو الموقع عنده ملف واحد جاهز (صوت+صورة) عند الجودة المطلوبة أو أقل منها، بينزّله على طول بدل ما ينزّل مسارين ويلزقهم.
+          - الصوت بقى محدود بـ 50 كيلوبت (كان بينزل بأعلى صوت متاح، 160).
+          - لو الجودة المطلوبة مش موجودة خالص، بينزل أصغر حاجة عنده بدل ما ينزّل أكبر ملف.
+
+          **جرّب ده وقوللي:**
+          1. فيديو كنت بتنزّله قبل كده بحوالي 20 ميجا على 144p — نزّله تاني وقوللي الحجم بقى كام.
+          2. فيديو تاني على 720p — نتأكد إن الجودة نفسها ما اتغيرتش.
+          3. أي رابط مش يوتيوب (فيسبوك أو غيره) — نتأكد إن التنزيل مش بيفشل.
+
+          بصمة الملف: ea3eca7be3fb9f8f1d7be1757274b4178d3fb98cef86317384c8dd5d4c8898d8
+          versionCode 25، والكود متطابق مع v1.23 ما عدا سطر الجودة.
+          NOTES
+          gh release create v1.24-test Hoba-Downloader-v1.24-test.apk \
+            --repo "$REPO" \
+            --prerelease \
+            --latest=false \
+            --title "v1.24 test - smaller files (not an update)" \
+            --notes-file notes.md
+          gh release view v1.24-test --repo "$REPO" --json tagName,isPrerelease,isDraft,assets -q '"\(.tagName) prerelease=\(.isPrerelease) draft=\(.isDraft) assets=\(.assets | map(.name) | join(","))"'
