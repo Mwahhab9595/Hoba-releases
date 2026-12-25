@@ -1,0 +1,26 @@
+name: Publish v1.34 assets
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publish-v1.34
+      - name: Reassemble APK, split parts, extract engine, upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat apk.part* > HOBA-Downloader.apk
+          echo "5fce2969793a296ec5cc727206b8c13157c0fe4a293d8a40da44d9f79b257525  HOBA-Downloader.apk" | sha256sum -c -
+          split -b 20000000 -d -a 2 HOBA-Downloader.apk hoba-1.34-part
+          for f in hoba-1.34-part*; do mv "$f" "$f.zip"; done
+          curl -fsSL -o old.apk "https://github.com/Mwahhab9595/Hoba-releases/releases/download/v1.24/Hoba-Downloader-v1.24.apk"
+          unzip -o -j old.apk "lib/arm64-v8a/libffmpeg.zip.so" "lib/arm64-v8a/libpython.zip.so"
+          echo "4664a895283f9f31786be39b0c484c1f96631f02c7c7f9c70a4a4a2da324a092  libffmpeg.zip.so" | sha256sum -c -
+          echo "7edecb6c9bd3a94456168d44911d8aea9f917bedef90c320a29500d92ac3eb62  libpython.zip.so" | sha256sum -c -
+          ls -lh
+          gh release upload v1.34 --repo "$GITHUB_REPOSITORY" --clobber libffmpeg.zip.so libpython.zip.so hoba-1.34-part00.zip hoba-1.34-part01.zip HOBA-Downloader.apk version.json
